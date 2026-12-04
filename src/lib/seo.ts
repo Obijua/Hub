@@ -172,7 +172,7 @@ export function useSeo({
 
     // Update tags
     upsertMeta('name', 'description', cleanDesc);
-    upsertMeta('name', 'robots', noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
+    upsertMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index,follow,max-image-preview:large');
     
     upsertLink('canonical', canonicalUrl);
 

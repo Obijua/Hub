@@ -187,10 +187,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     for (const cat of categories) {
-      const slug = cat.slug || cat.id;
+      if (cat.isActive === false) continue;
+      const slug = typeof cat.slug === 'string' ? cat.slug.trim() : '';
       if (slug) {
         xml += `  <url>\n`;
-        xml += `    <loc>${baseUrl}/category/${escapeXml(slug)}</loc>\n`;
+        xml += `    <loc>${baseUrl}/category/${escapeXml(encodeURIComponent(slug))}</loc>\n`;
         xml += `    <changefreq>daily</changefreq>\n`;
         xml += `    <priority>0.7</priority>\n`;
         xml += `  </url>\n`;
@@ -198,8 +199,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     for (const post of posts) {
-      if (post.isActive === false) continue;
-      const slug = post.slug || post.id;
+      if (
+        post.isActive !== true ||
+        post.status === 'draft' ||
+        post.status === 'unpublished' ||
+        post.published === false
+      ) {
+        continue;
+      }
+      const slug = typeof post.slug === 'string' ? post.slug.trim() : '';
       if (slug) {
         const rawDate = post.updatedAt || post.createdAt;
         let lastmod = '';
@@ -213,7 +221,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
 
         xml += `  <url>\n`;
-        xml += `    <loc>${baseUrl}/post/${escapeXml(slug)}</loc>\n`;
+        xml += `    <loc>${baseUrl}/post/${escapeXml(encodeURIComponent(slug))}</loc>\n`;
         if (lastmod) {
           xml += `    <lastmod>${lastmod}</lastmod>\n`;
         }

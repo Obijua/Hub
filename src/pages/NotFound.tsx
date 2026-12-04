@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Home } from 'lucide-react';
 import { useSeo } from '../lib/seo';
+import { SEO } from '../components/SEO';
 
 export const NotFound = () => {
   const location = useLocation();
@@ -13,6 +14,11 @@ export const NotFound = () => {
   });
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-20">
+      <SEO
+        title="Page Not Found"
+        description="The page you are looking for does not exist."
+        noindex
+      />
       <div className="max-w-md w-full text-center">
         {/* Animated Bridge Illustration */}
         <div className="mb-12 flex justify-center">

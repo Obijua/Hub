@@ -10,6 +10,7 @@ import { useSeo, setJsonLd } from '../lib/seo';
 import { incrementViews } from '../lib/posts';
 import { JobCard } from '../components/JobCard';
 import { postPath } from '../lib/utils';
+import { SEO } from '../components/SEO';
 
 const s = (v: unknown): string => typeof v === 'string' ? v.trim() : '';
 const arr = (v: unknown): any[] => Array.isArray(v) ? v : [];
@@ -308,7 +309,7 @@ export const JobDetailPage = () => {
   const [relatedPosts, setRelatedPosts] = useState<Post[]>([]);
 
   const seoPath = job?.slug ? `/post/${job.slug}` : (job?.id ? `/jobs/${job.id}` : location.pathname);
-  const noindex = job ? !job.slug : false;
+  const noindex = job ? !job.slug : !loading;
 
   const pAny = (job || {}) as any;
   const companyName = s(
@@ -927,6 +928,11 @@ export const JobDetailPage = () => {
   if (!job) {
     return (
       <div className="min-h-screen bg-[#EEF2FF] px-4 pt-12 text-center">
+        <SEO
+          title="Opportunity Not Found"
+          description="The requested opportunity could not be found."
+          noindex
+        />
         <p className="text-slate-700 font-semibold mb-2">Job not found</p>
         <button onClick={() => navigate(-1)} className="text-[#1E3B8B] text-sm font-medium">Go Back</button>
       </div>

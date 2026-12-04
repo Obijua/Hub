@@ -367,6 +367,41 @@ function buildPostDescription(
   return description;
 }
 
+function buildCategoryTitle(name?: string, slug?: string): string {
+  const raw = (name || '').trim();
+  if (!raw) {
+    return `${slug?.toUpperCase() || 'Category'} | Hub & Jobs`;
+  }
+  const hasOpportunities = /\bopportunit(y|ies)\b/i.test(raw);
+  const hasNigeria = /\bin nigeria\b/i.test(raw);
+  if (hasOpportunities && hasNigeria) {
+    return `${raw} | Hub & Jobs`;
+  }
+  if (hasOpportunities) {
+    return `${raw} in Nigeria | Hub & Jobs`;
+  }
+  if (hasNigeria) {
+    return `${raw} Opportunities | Hub & Jobs`;
+  }
+  return `${raw} Opportunities in Nigeria | Hub & Jobs`;
+}
+
+function buildNotFoundHtml(html: string): string {
+  let out = html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '');
+  out = out.replace('</head>', () => '  <meta name="robots" content="noindex, nofollow" />\n</head>');
+  return out;
+}
+
+function isUnpublishedDoc(doc: any): boolean {
+  return Boolean(
+    !doc ||
+    doc.isActive === false ||
+    doc.status === 'draft' ||
+    doc.status === 'unpublished' ||
+    doc.published === false
+  );
+}
+
 const STATIC_PAGES: Record<string, { title: string; description: string }> = {
   '/about': {
     title: 'About Us | Hub & Jobs',
@@ -385,6 +420,18 @@ const STATIC_PAGES: Record<string, { title: string; description: string }> = {
   '/blog': {
     title: 'Career Advice, Job Search Tips & Guides | Hub & Jobs',
     description: 'Explore expert career advice, CV writing tips, interview guides, and scholarship application tips in Nigeria.'
+  },
+  '/courses': {
+    title: 'Free Online Courses & Certifications | Hub & Jobs',
+    description: 'Discover free online courses, digital skills training, and certificate programs for learners in Nigeria.'
+  },
+  '/remote-jobs': {
+    title: 'Remote Jobs in Nigeria | Work From Home | Hub & Jobs',
+    description: 'Find verified remote jobs and work-from-home opportunities open to candidates in Nigeria across tech, writing, support, and more.'
+  },
+  '/cv-builder': {
+    title: 'Free Online CV Builder | Hub & Jobs',
+    description: 'Design a clean, ATS-friendly CV online with guided sections, instant preview, and fast PDF download on Hub & Jobs.'
   },
   '/documents': {
     title: 'Professional CV & Cover Letter Builder | Hub & Jobs',
@@ -541,11 +588,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(200).send(indexHtml);
       }
       docData = await fetchPostById(jobId, projectId, dbId, apiKey);
-      if (!docData) {
+      if (isUnpublishedDoc(docData)) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
-        res.setHeader('X-Robots-Tag', 'noindex');
-        return res.status(404).send(indexHtml);
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        return res.status(404).send(buildNotFoundHtml(indexHtml));
       }
       if (docData.slug && String(docData.slug).trim() !== '') {
         res.setHeader('Location', `https://www.hubandjobs.com/post/${docData.slug}`);
@@ -555,12 +602,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       path = `/jobs/${jobId}`;
     }
 
-    if (!docData) {
+    if (isUnpublishedDoc(docData)) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
       if (type === 'post' || type === 'category' || type === 'job') {
-        res.setHeader('X-Robots-Tag', 'noindex');
-        return res.status(404).send(indexHtml);
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        return res.status(404).send(buildNotFoundHtml(indexHtml));
       }
       return res.status(200).send(indexHtml);
     }
@@ -608,9 +655,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const rawDesc = docData.description || docData.title || '';
       description = buildPostDescription(rawDesc, docData.location, rawJobType, docData.salary) || 'Read details on Hub & Jobs.';
     } else if (type === 'category') {
-      const catName = docData.name || slug;
-      title = docData.name ? `${docData.name} Opportunities in Nigeria | Hub & Jobs` : `${slug?.toUpperCase() || 'Category'} | Hub & Jobs`;
-      description = docData.description ? stripHtml(docData.description, 155) : `Explore latest ${catName} opportunities, jobs, and updates in Nigeria on Hub & Jobs.`;
+      const catName = String(docData.name || slug || '').trim();
+      title = buildCategoryTitle(docData.name, slug);
+      const hasOppWord = /\bopportunit(y|ies)\b/i.test(catName);
+      description = docData.description
+        ? stripHtml(docData.description, 155)
+        : hasOppWord
+          ? `Explore latest ${catName}, jobs, and updates in Nigeria on Hub & Jobs.`
+          : `Explore latest ${catName} opportunities, jobs, and updates in Nigeria on Hub & Jobs.`;
     }
 
     const candidateImage = docData.thumbnail || docData.ogImage || docData.image || '';

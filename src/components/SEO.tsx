@@ -10,6 +10,7 @@ interface SEOProps {
   type?: string;
   keywords?: string;
   schema?: any;
+  noindex?: boolean;
 }
 
 export const SEO: React.FC<SEOProps> = ({ 
@@ -19,7 +20,8 @@ export const SEO: React.FC<SEOProps> = ({
   url = typeof window !== 'undefined' ? window.location.href : '',
   type = 'website',
   keywords,
-  schema
+  schema,
+  noindex = false
 }) => {
   const { config } = useSiteConfig();
 
@@ -76,6 +78,7 @@ export const SEO: React.FC<SEOProps> = ({
       <title>{finalTitle}</title>
       <meta name="description" content={finalDescription} />
       <meta name="keywords" content={finalKeywords} />
+      {noindex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={url} />
 
       {/* Target Nigeria specifically */}

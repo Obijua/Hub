@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "hubandjobs.com"
+        }
+      ],
+      "destination": "https://www.hubandjobs.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/category/udemy-coupon",
       "destination": "/category/courses-",
       "permanent": true
@@ -54,6 +65,18 @@
     {
       "source": "/privacy-policy",
       "destination": "/api/page?type=static&path=/privacy-policy"
+    },
+    {
+      "source": "/courses",
+      "destination": "/api/page?type=static&path=/courses"
+    },
+    {
+      "source": "/remote-jobs",
+      "destination": "/api/page?type=static&path=/remote-jobs"
+    },
+    {
+      "source": "/cv-builder",
+      "destination": "/api/page?type=static&path=/cv-builder"
     },
     {
       "source": "/disclaimer",

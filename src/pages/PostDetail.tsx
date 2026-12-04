@@ -25,6 +25,7 @@ import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { useSeo, setJsonLd } from '../lib/seo';
+import { SEO } from '../components/SEO';
 
 export const PostDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -33,10 +34,11 @@ export const PostDetail = () => {
   const [copied, setCopied] = useState(false);
 
   useSeo({
-    title: post ? `${post.title} | Hub & Jobs` : 'Opportunity Details | Hub & Jobs',
-    description: post ? (post.description || post.title) : 'Read details on Hub & Jobs.',
+    title: post ? `${post.title} | Hub & Jobs` : (!loading ? 'Post Not Found | Hub & Jobs' : 'Opportunity Details | Hub & Jobs'),
+    description: post ? (post.description || post.title) : (!loading ? 'The post you are looking for does not exist.' : 'Read details on Hub & Jobs.'),
     path: `/post/${slug}`,
-    image: post?.thumbnail
+    image: post?.thumbnail,
+    noindex: !loading && !post
   });
 
   useEffect(() => {
@@ -204,6 +206,11 @@ export const PostDetail = () => {
   if (!post) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-gray-950 p-6">
+        <SEO
+          title="Post Not Found"
+          description="The post you are looking for does not exist."
+          noindex
+        />
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Post not found</h2>
         <Link to="/" className="text-primary font-bold flex items-center">
           <ArrowLeft className="mr-2 h-4 w-4" />
