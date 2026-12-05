@@ -2,9 +2,77 @@ import { VercelRequest, VercelResponse } from '@vercel/node';
 
 export const config = { maxDuration: 30 };
 
+const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_PRIMARY_MODEL = 'openai/gpt-oss-120b';
+const FALLBACK_MODEL = 'openai/gpt-oss-20b';
+
 interface ChatMessage {
   role: 'system' | 'user';
   content: string;
+}
+
+interface GroqFailure {
+  ok: false;
+  status: number;
+  isRateLimit: boolean;
+  isEmpty?: boolean;
+}
+
+interface GroqSuccess {
+  ok: true;
+  text: string;
+}
+
+type GroqAttemptResult = GroqSuccess | GroqFailure;
+
+async function callGroqModel(
+  apiKey: string,
+  model: string,
+  messages: ChatMessage[]
+): Promise<GroqAttemptResult> {
+  try {
+    const response = await fetch(GROQ_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+      }),
+    });
+
+    if (response.status === 429) {
+      console.warn(`Groq model "${model}" rate limited (429).`);
+      return { ok: false, status: 429, isRateLimit: true };
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      const errorMessage =
+        errorData?.error?.message || `Groq API request failed with status ${response.status}`;
+      console.error(`Groq API Error (${model}, ${response.status}):`, errorMessage);
+      return { ok: false, status: response.status, isRateLimit: false };
+    }
+
+    const data = await response.json();
+    const generatedText = data?.choices?.[0]?.message?.content;
+
+    if (typeof generatedText !== 'string' || !generatedText.trim()) {
+      console.warn(`Groq model "${model}" returned an empty response.`);
+      return { ok: false, status: 502, isRateLimit: false, isEmpty: true };
+    }
+
+    return { ok: true, text: generatedText };
+  } catch (error: any) {
+    console.error(`Groq request failed (${model}):`, error?.message || error);
+    const isRateLimit =
+      error?.status === 429 ||
+      error?.code === 429 ||
+      (typeof error?.message === 'string' && error.message.includes('429'));
+    return { ok: false, status: isRateLimit ? 429 : 502, isRateLimit };
+  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -25,52 +93,45 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(500).json({ error: 'Groq API key not configured' });
     }
 
-    const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
     const messages: ChatMessage[] = [];
-
     if (typeof systemInstruction === 'string' && systemInstruction.trim()) {
       messages.push({ role: 'system', content: systemInstruction });
     }
     messages.push({ role: 'user', content: prompt });
 
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages,
-      }),
-    });
+    const primaryModel = (process.env.GROQ_MODEL || DEFAULT_PRIMARY_MODEL).trim() || DEFAULT_PRIMARY_MODEL;
+    const modelsToTry =
+      primaryModel === FALLBACK_MODEL ? [primaryModel] : [primaryModel, FALLBACK_MODEL];
 
-    if (response.status === 429) {
+    let lastFailure: GroqFailure | null = null;
+    let allRateLimited = true;
+
+    for (const model of modelsToTry) {
+      const result = await callGroqModel(apiKey, model, messages);
+      if ('text' in result) {
+        return res.status(200).json({ text: result.text });
+      }
+      lastFailure = result;
+      if (!result.isRateLimit) {
+        allRateLimited = false;
+      }
+    }
+
+    if (lastFailure?.isRateLimit || allRateLimited) {
       return res.status(429).json({
         error: 'The AI is busy right now. Please wait a minute and try again.',
       });
     }
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      const errorMessage =
-        errorData?.error?.message || `Groq API request failed with status ${response.status}`;
-      console.error('Groq API Error:', response.status, errorMessage);
-      return res.status(response.status >= 500 ? 502 : response.status).json({
-        error: 'Failed to generate content. Please try again.',
-      });
-    }
-
-    const data = await response.json();
-    const generatedText = data?.choices?.[0]?.message?.content;
-
-    if (typeof generatedText !== 'string' || !generatedText.trim()) {
+    if (lastFailure?.isEmpty) {
       return res.status(502).json({
         error: 'The AI returned an empty response. Please try again.',
       });
     }
 
-    return res.status(200).json({ text: generatedText });
+    return res.status(502).json({
+      error: 'Failed to generate content. Please try again.',
+    });
   } catch (error: any) {
     console.error('Groq Serverless Function Error:', error?.message || error);
     const isRateLimit =
