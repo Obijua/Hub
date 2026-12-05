@@ -159,15 +159,13 @@ const AppRoutes = () => {
     );
   }
 
-  const isWideLayout = location.pathname.startsWith('/admin') || location.pathname.startsWith('/documents');
-
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-gray-950 md:bg-[#EEF2FF] md:dark:bg-[#EEF2FF] transition-colors duration-300">
       <AnnouncementBanner />
       <Navbar />
       <AdSlot zone="navbar-banner-after" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" />
       <main className="flex-grow">
-        <div className={isWideLayout ? 'w-full md:mx-auto md:max-w-[1100px]' : 'w-full md:mx-auto md:max-w-[760px]'}>
+        <div className="w-full md:max-w-6xl lg:max-w-7xl md:mx-auto md:px-6 lg:px-8">
           <ErrorBoundary resetKey={location.pathname} key={location.pathname}>
             <Routes>
             <Route path="/" element={<HomePage />} />

@@ -13,6 +13,7 @@ import { Post } from '../types';
 import AdUnit from '../components/AdUnit';
 import { useSeo, setJsonLd } from '../lib/seo';
 import { postPath } from '../lib/utils';
+import { Sidebar } from '../components/Sidebar';
 
 export const HomePage = () => {
   const currentYear = new Date().getFullYear();
@@ -245,9 +246,9 @@ export const HomePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#EEF2FF] px-4 pt-4 pb-24">
+    <div className="min-h-screen bg-[#EEF2FF] px-4 pt-4 pb-24 md:px-0 md:pt-6 md:pb-12">
       {/* Search Bar */}
-      <div className="relative mb-4">
+      <div className="relative mb-4 md:max-w-xl">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
           <Search size={18} />
         </div>
@@ -264,7 +265,7 @@ export const HomePage = () => {
 
       {/* Sub-category Filter Chips */}
       {visibleSubcategories.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto no-scrollbar mb-4 pb-1">
+        <div className="flex gap-2 overflow-x-auto md:flex-wrap no-scrollbar mb-4 md:mb-6 pb-1">
           <button
             onClick={() => setSelectedSubcategory('All')}
             className={`px-3 py-1.5 text-sm rounded-sm whitespace-nowrap transition-all border ${
@@ -294,29 +295,32 @@ export const HomePage = () => {
         </div>
       )}
 
-      {/* Section Title */}
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="font-bold text-base text-slate-900">Recent Opportunities</h2>
-        <Link to="/jobs" className="text-xs font-semibold text-[#1E3B8B] flex items-center gap-0.5">
-          See all <ChevronRight size={14} />
-        </Link>
-      </div>
+      {/* Desktop 12-column Feed + Sticky Sidebar */}
+      <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
+        <div className="lg:col-span-8">
+          {/* Section Title */}
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-bold text-base text-slate-900">Recent Opportunities</h2>
+            <Link to="/jobs" className="text-xs font-semibold text-[#1E3B8B] flex items-center gap-0.5">
+              See all <ChevronRight size={14} />
+            </Link>
+          </div>
 
-      {/* Job Cards List */}
-      {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="bg-white shadow-sm rounded-sm p-4 h-32 animate-pulse" />
-          ))}
-        </div>
-      ) : currentPosts.length === 0 ? (
-        <div className="bg-white shadow-sm rounded-sm p-8 text-center mt-4">
-          <Briefcase size={40} className="mx-auto text-slate-300 mb-2" />
-          <p className="font-semibold text-slate-700 text-sm">No jobs found</p>
-          <p className="text-xs text-slate-400 mt-1">Try adjusting your search criteria</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
+          {/* Job Cards List */}
+          {loading ? (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="bg-white shadow-sm rounded-sm p-4 h-32 animate-pulse" />
+              ))}
+            </div>
+          ) : currentPosts.length === 0 ? (
+            <div className="bg-white shadow-sm rounded-sm p-8 text-center mt-4">
+              <Briefcase size={40} className="mx-auto text-slate-300 mb-2" />
+              <p className="font-semibold text-slate-700 text-sm">No jobs found</p>
+              <p className="text-xs text-slate-400 mt-1">Try adjusting your search criteria</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5">
           {currentPosts.map((post, index) => {
             const isSaved = savedPostIds.includes(post.id);
             const pAny = post as any;
@@ -328,56 +332,65 @@ export const HomePage = () => {
             const jobType = matchedType || rawJobType || '';
             const salaryText = post.salary || '';
 
+            const showInFeedAd =
+              adConfig?.masterSwitch &&
+              adConfig?.homepageAdsEnabled &&
+              Number(adConfig?.homepageAdFrequency) > 0 &&
+              (index + 1) % Number(adConfig.homepageAdFrequency) === 0 &&
+              Math.floor((index + 1) / Number(adConfig.homepageAdFrequency)) <= Number(adConfig.homepageMaxAds || 3);
+
             return (
-              <div key={post.id || index}>
+              <React.Fragment key={post.id || index}>
                 <div 
                   onClick={() => navigate(postPath(post), { state: { job: post } })}
-                  className="bg-white shadow-sm rounded-sm p-4 transition-all cursor-pointer hover:bg-slate-50/80"
+                  className="bg-white shadow-sm rounded-sm p-4 h-full flex flex-col justify-between transition-all cursor-pointer hover:bg-slate-50/80"
                 >
-                  {/* Row 1 */}
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div>
-                      <h3 className="font-semibold text-base text-slate-900 hover:text-[#1E3B8B] line-clamp-1">
-                        {post.title}
-                      </h3>
-                      {companyName && (
-                        <p className="text-sm text-slate-500 line-clamp-1">{companyName}</p>
-                      )}
+                  <div>
+                    {/* Row 1 */}
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div>
+                        <h3 className="font-semibold text-base text-slate-900 hover:text-[#1E3B8B] line-clamp-1">
+                          {post.title}
+                        </h3>
+                        {companyName && (
+                          <p className="text-sm text-slate-500 line-clamp-1">{companyName}</p>
+                        )}
+                      </div>
+                      <button 
+                        onClick={(e) => toggleSave(e, post.id)}
+                        className="text-slate-300 hover:text-slate-600 shrink-0 p-1"
+                      >
+                        <Bookmark size={20} className={isSaved ? "fill-[#1E3B8B] text-[#1E3B8B]" : "text-slate-300"} />
+                      </button>
                     </div>
-                    <button 
-                      onClick={(e) => toggleSave(e, post.id)}
-                      className="text-slate-300 hover:text-slate-600 shrink-0 p-1"
-                    >
-                      <Bookmark size={20} className={isSaved ? "fill-[#1E3B8B] text-[#1E3B8B]" : "text-slate-300"} />
-                    </button>
-                  </div>
 
-                  {/* Row 2 */}
-                  {(locationText || jobType) && (
-                    <div className="flex items-center gap-3 text-sm text-slate-500 mb-3">
-                      {locationText && (
-                        <div className="flex items-center gap-1">
-                          <MapPin size={14} className="shrink-0" />
-                          <span className="line-clamp-1">{locationText}</span>
-                        </div>
-                      )}
-                      {locationText && jobType && (
-                        <>
-                          <span>•</span>
+                    {/* Row 2 */}
+                    {(locationText || jobType) && (
+                      <div className="flex items-center gap-3 text-sm text-slate-500 mb-3">
+                        {locationText && (
+                          <div className="flex items-center gap-1">
+                            <MapPin size={14} className="shrink-0" />
+                            <span className="line-clamp-1">{locationText}</span>
+                          </div>
+                        )}
+                        {locationText && jobType && (
+                          <>
+                            <span>•</span>
+                            <div className="flex items-center gap-1">
+                              <Briefcase size={14} className="shrink-0" />
+                              <span className="line-clamp-1">{jobType}</span>
+                            </div>
+                          </>
+                        )}
+                        {!locationText && jobType && (
                           <div className="flex items-center gap-1">
                             <Briefcase size={14} className="shrink-0" />
                             <span className="line-clamp-1">{jobType}</span>
                           </div>
-                        </>
-                      )}
-                      {!locationText && jobType && (
-                        <div className="flex items-center gap-1">
-                          <Briefcase size={14} className="shrink-0" />
-                          <span className="line-clamp-1">{jobType}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                   {/* Row 3 */}
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -401,18 +414,16 @@ export const HomePage = () => {
                 </div>
 
                 {/* In-feed ad injection with CORRECT field names */}
-                {adConfig?.masterSwitch && 
-                 adConfig?.homepageAdsEnabled && 
-                 Number(adConfig?.homepageAdFrequency) > 0 &&
-                 (index + 1) % Number(adConfig.homepageAdFrequency) === 0 &&
-                 Math.floor((index + 1) / Number(adConfig.homepageAdFrequency)) <= Number(adConfig.homepageMaxAds || 3) && (
-                  <AdUnit
-                    key={`home-ad-${index}`}
-                    slot={`homepage-infeed-${index}`}
-                    label="Advertisement"
-                  />
+                {showInFeedAd && (
+                  <div className="md:col-span-2">
+                    <AdUnit
+                      key={`home-ad-${index}`}
+                      slot={`homepage-infeed-${index}`}
+                      label="Advertisement"
+                    />
+                  </div>
                 )}
-              </div>
+              </React.Fragment>
             );
           })}
         </div>
@@ -467,7 +478,56 @@ export const HomePage = () => {
         </div>
       )}
 
-      <AdUnit slot="homepage-bottom" label="Advertisement" />
+          <AdUnit slot="homepage-bottom" label="Advertisement" />
+        </div>
+
+        <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div className="bg-white border border-slate-200 shadow-sm rounded-sm p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3B8B] border-b-2 border-[#E8B736] pb-2 mb-3">
+              Quick Links &amp; Tools
+            </h3>
+            <ul className="space-y-1 text-sm">
+              <li>
+                <Link to="/jobs" className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors">
+                  <span>All Jobs &amp; Vacancies</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </li>
+              <li>
+                <Link to="/blog" className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors">
+                  <span>Career Blog &amp; Guides</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </li>
+              <li>
+                <Link to="/documents/cv" className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors">
+                  <span>CV Builder</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </li>
+              <li>
+                <Link to="/documents/proposal" className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors">
+                  <span>Proposal Builder</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </li>
+              <li>
+                <Link to="/documents/business-plan" className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors">
+                  <span>Business Plan Builder</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </li>
+              <li>
+                <Link to="/saved" className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors">
+                  <span>Saved Opportunities</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <Sidebar />
+        </aside>
+      </div>
     </div>
   );
 };

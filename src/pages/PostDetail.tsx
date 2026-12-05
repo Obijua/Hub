@@ -32,6 +32,18 @@ export const PostDetail = () => {
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [isBookmarked, setIsBookmarked] = useState(false);
+
+  useEffect(() => {
+    const key = post?.id || post?.slug || slug;
+    if (!key) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem('hj_saved_items') || '[]');
+      setIsBookmarked(Array.isArray(saved) && saved.includes(key));
+    } catch {
+      setIsBookmarked(false);
+    }
+  }, [post?.id, post?.slug, slug]);
 
   useSeo({
     title: post ? `${post.title} | Hub & Jobs` : (!loading ? 'Post Not Found | Hub & Jobs' : 'Opportunity Details | Hub & Jobs'),
@@ -185,6 +197,31 @@ export const PostDetail = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleShareWhatsApp = () => {
+    const text = encodeURIComponent(`Check out: ${post?.title || 'Hub & Jobs'} — ${window.location.href}`);
+    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+  };
+
+  const handleToggleBookmark = () => {
+    const key = post?.id || post?.slug || slug;
+    if (!key) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem('hj_saved_items') || '[]');
+      const list: string[] = Array.isArray(raw) ? raw : [];
+      if (list.includes(key)) {
+        localStorage.setItem('hj_saved_items', JSON.stringify(list.filter(item => item !== key)));
+        setIsBookmarked(false);
+        toast.success('Removed from bookmarks');
+      } else {
+        localStorage.setItem('hj_saved_items', JSON.stringify([...list, key]));
+        setIsBookmarked(true);
+        toast.success('Saved to bookmarks');
+      }
+    } catch {
+      setIsBookmarked(prev => !prev);
+    }
+  };
+
   const formatDate = (date: any) => {
     if (!date) return 'N/A';
     try {
@@ -221,7 +258,7 @@ export const PostDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-black pb-20">
+    <div className="min-h-screen bg-gray-50/50 dark:bg-black lg:bg-[#EEF2FF] lg:dark:bg-[#EEF2FF] pb-20">
       <Helmet>
         <title>{post.seoTitle || post.title} | Hub & Jobs</title>
         <meta name="description" content={post.metaDescription || post.title} />
@@ -236,12 +273,14 @@ export const PostDetail = () => {
         transition={{ duration: 1 }}
       />
 
-      <div className="max-w-4xl mx-auto px-6 py-12">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white dark:bg-gray-900 rounded-sm shadow-xl shadow-gray-200/20 dark:shadow-none border border-gray-100 dark:border-gray-800 overflow-hidden"
-        >
+      <div className="max-w-4xl lg:max-w-none mx-auto px-6 lg:px-0 py-12 lg:py-8">
+        <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
+          <div className="lg:col-span-8 min-w-0">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-white dark:bg-gray-900 rounded-sm shadow-xl shadow-gray-200/20 dark:shadow-none border border-gray-100 dark:border-gray-800 overflow-hidden"
+            >
           {/* IMAGE HEADER */}
           {post.thumbnail && (
             <div className="relative aspect-[21/9]">
@@ -291,7 +330,11 @@ export const PostDetail = () => {
                 .post-body ul, .post-body ol { padding-left: 20px; margin: 0 0 12px; }
                 .post-body li { margin-bottom: 6px; }
                 .post-body a { color: #1e3b8b; text-decoration: underline; font-weight: 700; }
-                .post-body img { max-width: 100%; height: auto; border-radius: 4px; margin: 20px 0; }
+                .post-body img { max-width: 100%; height: auto; border-radius: 2px; margin: 20px 0; }
+                @media (min-width: 1024px) {
+                  .post-body { font-size: 17px; line-height: 1.85; }
+                  .post-body p { margin: 0 0 16px; }
+                }
               `}</style>
               <div 
                 className="post-body"
@@ -327,8 +370,170 @@ export const PostDetail = () => {
                 )}
               </div>
             )}
+              </div>
+            </motion.div>
           </div>
-        </motion.div>
+
+          {/* Sticky Right Sidebar (Desktop >= 1024px) */}
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 space-y-5">
+            <div className="bg-white rounded-sm border border-slate-200 shadow-sm p-5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3B8B] border-b-2 border-[#E8B736] pb-2 mb-4">
+                Quick Summary
+              </h3>
+
+              <dl className="space-y-3 text-sm mb-5">
+                {post.category && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 font-medium flex items-center gap-1.5">
+                      <Tag className="h-3.5 w-3.5 text-[#1E3B8B]" /> Category
+                    </dt>
+                    <dd className="text-slate-900 font-semibold text-right capitalize">{post.category}</dd>
+                  </div>
+                )}
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-slate-500 font-medium flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-[#1E3B8B]" /> Published
+                  </dt>
+                  <dd className="text-slate-900 font-semibold text-right">{formatDate(post.createdAt)}</dd>
+                </div>
+                {(post as any).company && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 font-medium">Organization</dt>
+                    <dd className="text-slate-900 font-semibold text-right">{(post as any).company}</dd>
+                  </div>
+                )}
+                {post.location && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 font-medium">Location</dt>
+                    <dd className="text-slate-900 font-semibold text-right">{post.location}</dd>
+                  </div>
+                )}
+                {post.salary && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 font-medium">Compensation</dt>
+                    <dd className="font-bold text-[#E8B736] text-right">{post.salary}</dd>
+                  </div>
+                )}
+                {post.deadline && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-500 font-medium">Deadline</dt>
+                    <dd className="text-slate-900 font-semibold text-right">{formatDate(post.deadline)}</dd>
+                  </div>
+                )}
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-slate-500 font-medium flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-[#1E3B8B]" /> Read time
+                  </dt>
+                  <dd className="text-slate-900 font-semibold text-right">5 min read</dd>
+                </div>
+              </dl>
+
+              {(post.externalLink || post.whatsappNumber) && (
+                <div className="space-y-2.5 mb-4 pt-3 border-t border-slate-100">
+                  {post.externalLink && (
+                    <a
+                      href={post.externalLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full min-h-[44px] px-4 py-2.5 bg-[#1E3B8B] hover:bg-[#162d6e] text-white text-sm font-semibold rounded-sm flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <span>{post.ctaText || post.externalLinkText || 'Apply Now'}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  )}
+                  {post.whatsappNumber && (
+                    <a
+                      href={`https://wa.me/${post.whatsappNumber.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full min-h-[44px] px-4 py-2.5 bg-[#25D366] hover:opacity-95 text-white text-sm font-semibold rounded-sm flex items-center justify-center gap-2 transition-opacity"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      <span>{post.whatsappButtonText || 'Contact on WhatsApp'}</span>
+                    </a>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={handleShareWhatsApp}
+                  className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-sm border border-slate-200 bg-slate-50 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] text-slate-700 text-xs font-semibold transition-colors"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>Share</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-sm border border-slate-200 bg-slate-50 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] text-slate-700 text-xs font-semibold transition-colors"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleBookmark}
+                  className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-sm border text-xs font-semibold transition-colors ${
+                    isBookmarked
+                      ? 'border-[#1E3B8B] bg-[#EEF2FF] text-[#1E3B8B]'
+                      : 'border-slate-200 bg-slate-50 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] text-slate-700'
+                  }`}
+                >
+                  <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-[#1E3B8B] text-[#1E3B8B]' : ''}`} />
+                  <span>{isBookmarked ? 'Saved' : 'Save'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-sm border border-slate-200 shadow-sm p-5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3B8B] border-b-2 border-[#E8B736] pb-2 mb-3">
+                Explore More
+              </h3>
+              <ul className="space-y-1 text-sm">
+                {post.category && (
+                  <li>
+                    <Link
+                      to={`/category/${post.category}`}
+                      className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors"
+                    >
+                      <span className="capitalize">More in {post.category}</span>
+                      <ChevronRight className="h-4 w-4 text-slate-400" />
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link
+                    to="/jobs"
+                    className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors"
+                  >
+                    <span>Browse All Jobs</span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/blog"
+                    className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors"
+                  >
+                    <span>Career Blog &amp; Guides</span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/documents/cv"
+                    className="flex items-center justify-between py-1.5 px-2 rounded-sm text-slate-700 hover:bg-[#EEF2FF] hover:text-[#1E3B8B] font-medium transition-colors"
+                  >
+                    <span>CV Builder</span>
+                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

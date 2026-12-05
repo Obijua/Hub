@@ -444,65 +444,67 @@ const ProposalBuilder = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white pt-24 pb-20">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 lg:bg-[#EEF2FF] lg:dark:bg-[#EEF2FF] text-gray-900 dark:text-white pt-24 lg:pt-8 pb-20">
       {settings.payment.testMode && (
         <div className="fixed top-0 left-0 right-0 z-[100] bg-amber-500 text-white py-2 px-4 text-center font-black text-xs uppercase tracking-widest flex items-center justify-center space-x-2">
           <AlertTriangle size={14} />
           <span>Test Mode Enabled - No real payments will be processed</span>
         </div>
       )}
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header & Progress */}
-        <div className="mb-12">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight">Business Proposal Builder</h1>
-                <span className="px-3 py-1 bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest rounded-full flex items-center gap-1">
-                  <Sparkles size={10} />
-                  AI Powered
-                </span>
+      <div className="max-w-7xl mx-auto px-6 lg:px-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-start">
+          {/* Left Column: Header, Progress & Form */}
+          <div className="lg:col-span-7">
+            {/* Header & Progress */}
+            <div className="mb-12">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                    <h1 className="text-4xl lg:text-3xl font-black text-slate-900 dark:text-white lg:dark:text-slate-900 tracking-tight">Business Proposal Builder</h1>
+                    <span className="px-3 py-1 bg-[#1E3B8B]/10 text-[#1E3B8B] text-[10px] font-black uppercase tracking-widest rounded-sm flex items-center gap-1">
+                      <Sparkles size={10} />
+                      AI Powered
+                    </span>
+                  </div>
+                  <p className="text-gray-500 dark:text-gray-400 lg:dark:text-slate-600">Win contracts with professional proposals</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <button 
+                    onClick={() => setIsPreviewMode(!isPreviewMode)}
+                    className="lg:hidden px-4 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-sm font-bold flex items-center gap-2"
+                  >
+                    {isPreviewMode ? <Smartphone size={18} /> : <Monitor size={18} />}
+                    {isPreviewMode ? 'Edit Form' : 'Preview Proposal'}
+                  </button>
+                </div>
               </div>
-              <p className="text-gray-500 dark:text-gray-400">Win contracts with professional proposals</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={() => setIsPreviewMode(!isPreviewMode)}
-                className="md:hidden px-4 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl font-bold flex items-center gap-2"
-              >
-                {isPreviewMode ? <Smartphone size={18} /> : <Monitor size={18} />}
-                {isPreviewMode ? 'Edit Form' : 'Preview Proposal'}
-              </button>
-            </div>
-          </div>
 
-          <div className="flex justify-between relative">
-            <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-200 dark:bg-gray-800 -translate-y-1/2 z-0" />
-            <div 
-              className="absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-500" 
-              style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}
-            />
-            {steps.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => setStep(s.id)}
-                className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all font-black text-sm ${
-                  step >= s.id ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500'
-                } ${step === s.id ? 'ring-4 ring-primary/20' : ''}`}
-              >
-                <s.icon size={20} />
-                <span className={`absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-wider whitespace-nowrap hidden md:block ${step === s.id ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
-                  {s.title}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
+              <div className="flex justify-between relative">
+                <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-200 dark:bg-gray-800 lg:dark:bg-slate-300 -translate-y-1/2 z-0" />
+                <div 
+                  className="absolute top-1/2 left-0 h-1 bg-[#1E3B8B] -translate-y-1/2 z-0 transition-all duration-500" 
+                  style={{ width: `${((step - 1) / (steps.length - 1)) * 100}%` }}
+                />
+                {steps.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => setStep(s.id)}
+                    className={`relative z-10 w-10 h-10 rounded-sm flex items-center justify-center transition-all font-black text-sm ${
+                      step >= s.id ? 'bg-[#1E3B8B] text-white' : 'bg-gray-100 dark:bg-gray-700 lg:dark:bg-white text-gray-400 dark:text-gray-500 border border-slate-200'
+                    } ${step === s.id ? 'ring-4 ring-[#1E3B8B]/20' : ''}`}
+                  >
+                    <s.icon size={20} />
+                    <span className={`absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-wider whitespace-nowrap hidden md:block ${step === s.id ? 'text-[#1E3B8B] dark:text-white lg:dark:text-[#1E3B8B]' : 'text-gray-400 dark:text-gray-500 lg:dark:text-slate-600'}`}>
+                      {s.title}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* Form Side */}
-          <div className={`${(isPreviewMode || step === 5) ? 'hidden' : 'block'} lg:block`}>
-            <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 shadow-xl shadow-gray-200/50 dark:shadow-none">
+            {/* Form Side */}
+            <div className={`${(isPreviewMode || step === 5) ? 'hidden' : 'block'} lg:block`}>
+              <div className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-sm p-6 shadow-sm">
               <AnimatePresence mode="wait">
                 {step === 1 && (
                   <motion.div 
@@ -980,11 +982,12 @@ const ProposalBuilder = () => {
                   </button>
                 )}
               </div>
+              </div>
             </div>
           </div>
 
           {/* Preview Side */}
-          <div className={`${(isPreviewMode || step === 5) ? 'block' : 'hidden'} lg:block sticky top-24`}>
+          <div className={`${(isPreviewMode || step === 5) ? 'block' : 'hidden'} lg:block lg:col-span-5 lg:sticky lg:top-20`}>
             <DocumentPreview 
               documentData={formData}
               documentType="proposal"

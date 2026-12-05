@@ -218,9 +218,15 @@ export const Blog = () => {
   };
 
   return (
-    <div style={{ backgroundColor: '#EEF2FF', minHeight: '100vh', paddingBottom: '96px', maxWidth: '430px', margin: '0 auto' }}>
+    <div
+      style={{ backgroundColor: '#EEF2FF', minHeight: '100vh' }}
+      className="max-w-[430px] md:max-w-none mx-auto pb-24 md:pb-12"
+    >
       {/* Header Band */}
-      <div style={{ backgroundColor: '#1E3B8B', padding: '16px' }}>
+      <div
+        style={{ backgroundColor: '#1E3B8B' }}
+        className="p-4 md:p-6 md:mt-6 md:rounded-sm"
+      >
         <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#ffffff', margin: '0 0 4px 0', lineHeight: '1.25' }}>
           Blog
         </h1>
@@ -231,12 +237,8 @@ export const Blog = () => {
 
       {/* Category Filter Chips */}
       <div
-        className="no-scrollbar"
+        className="flex overflow-x-auto md:flex-wrap gap-2 p-4 md:px-0 md:py-5 no-scrollbar"
         style={{
-          display: 'flex',
-          overflowX: 'auto',
-          gap: '8px',
-          padding: '16px',
           scrollbarWidth: 'none',
           msOverflowStyle: 'none',
         }}
@@ -286,9 +288,9 @@ export const Blog = () => {
       </div>
 
       {/* Article List */}
-      <div style={{ padding: '0 16px' }}>
+      <div className="px-4 md:px-0">
         {loading ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
@@ -329,7 +331,7 @@ export const Blog = () => {
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
               {filteredPosts.slice(0, visibleCount).map((post) => {
                 const blogCatSlug = s((post as any)?.blogCategory);
                 const blogCatLabel = BLOG_CATEGORY_LABELS[blogCatSlug] || blogCatSlug;
@@ -341,8 +343,8 @@ export const Blog = () => {
                     key={post.id}
                     to={postPath(post)}
                     state={{ job: post }}
+                    className="h-full flex flex-col justify-between hover:border-[#1E3B8B]/30 hover:shadow-sm transition-all"
                     style={{
-                      display: 'block',
                       backgroundColor: '#ffffff',
                       border: '1px solid #E2E8F0',
                       borderRadius: '2px',
@@ -351,53 +353,55 @@ export const Blog = () => {
                       color: 'inherit',
                     }}
                   >
-                    {blogCatLabel && (
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          backgroundColor: '#EEF2FF',
-                          color: '#1E3B8B',
-                          borderRadius: '2px',
-                          padding: '2px 8px',
-                          marginBottom: '8px',
-                        }}
-                      >
-                        {blogCatLabel}
-                      </span>
-                    )}
+                    <div>
+                      {blogCatLabel && (
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            backgroundColor: '#EEF2FF',
+                            color: '#1E3B8B',
+                            borderRadius: '2px',
+                            padding: '2px 8px',
+                            marginBottom: '8px',
+                          }}
+                        >
+                          {blogCatLabel}
+                        </span>
+                      )}
 
-                    <h2
-                      className="line-clamp-3"
-                      style={{
-                        fontSize: '18px',
-                        fontWeight: 700,
-                        color: '#0F172A',
-                        lineHeight: '1.35',
-                        margin: '0 0 6px 0',
-                        overflowWrap: 'anywhere',
-                        wordBreak: 'break-word',
-                      }}
-                    >
-                      {s(post.title)}
-                    </h2>
-
-                    {excerpt && (
-                      <p
-                        className="line-clamp-2"
+                      <h2
+                        className="line-clamp-3"
                         style={{
-                          fontSize: '14px',
-                          color: '#475569',
-                          lineHeight: '1.5',
-                          margin: '0 0 10px 0',
+                          fontSize: '18px',
+                          fontWeight: 700,
+                          color: '#0F172A',
+                          lineHeight: '1.35',
+                          margin: '0 0 6px 0',
                           overflowWrap: 'anywhere',
                           wordBreak: 'break-word',
                         }}
                       >
-                        {excerpt}
-                      </p>
-                    )}
+                        {s(post.title)}
+                      </h2>
+
+                      {excerpt && (
+                        <p
+                          className="line-clamp-2"
+                          style={{
+                            fontSize: '14px',
+                            color: '#475569',
+                            lineHeight: '1.5',
+                            margin: '0 0 10px 0',
+                            overflowWrap: 'anywhere',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {excerpt}
+                        </p>
+                      )}
+                    </div>
 
                     {dateStr && (
                       <div style={{ fontSize: '13px', color: '#64748B', fontWeight: 500 }}>
@@ -410,12 +414,12 @@ export const Blog = () => {
             </div>
 
             {visibleCount < filteredPosts.length && (
-              <div style={{ marginTop: '16px' }}>
+              <div className="mt-4 md:mt-6 md:flex md:justify-center">
                 <button
                   type="button"
                   onClick={() => setVisibleCount(prev => prev + 12)}
+                  className="w-full md:w-auto md:px-8"
                   style={{
-                    width: '100%',
                     height: '44px',
                     backgroundColor: '#ffffff',
                     color: '#1E3B8B',

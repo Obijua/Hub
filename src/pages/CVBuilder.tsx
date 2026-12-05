@@ -726,7 +726,7 @@ Certifications: ${formData.certifications}
   };
 
   return (
-    <div className="min-h-screen pb-24" style={{ backgroundColor: '#dde3f0', paddingLeft: '12px', paddingRight: '12px' }}>
+    <div className="min-h-screen pb-24 lg:pb-12 px-3 lg:px-0 lg:pt-6 bg-[#EEF2FF]">
       {settings.payment.testMode && (
         <div className="bg-amber-500 text-white py-2 px-4 text-center font-black text-[10px] tracking-widest uppercase flex items-center justify-center space-x-2 rounded-sm mb-4">
           <AlertTriangle size={12} />
@@ -735,7 +735,7 @@ Certifications: ${formData.certifications}
       )}
 
       {/* 1. TOP NAV */}
-      <div className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 px-3 py-4 sticky top-0 z-[100] backdrop-blur-md bg-white/80 dark:bg-gray-900/80 rounded-sm mb-4" style={{ maxWidth: '430px', margin: '0 auto 16px auto' }}>
+      <div className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 px-3 py-4 sticky top-0 z-[100] backdrop-blur-md bg-white/80 dark:bg-gray-900/80 rounded-sm mb-4 max-w-[430px] lg:max-w-none mx-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
              <div className="w-10 h-10 bg-primary rounded-sm flex items-center justify-center text-white shadow-lg shadow-primary/20">
@@ -756,7 +756,8 @@ Certifications: ${formData.certifications}
         </div>
       </div>
 
-      <div style={{ maxWidth: '430px', margin: '0 auto' }}>
+      <div className="max-w-[430px] lg:max-w-none mx-auto lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
+        <div className="lg:col-span-7">
         {/* 2. PROGRESS BAR */}
         <div className="flex justify-between items-center mb-6 h-1 bg-gray-200 dark:bg-gray-800 rounded-sm relative">
           <div 
@@ -780,10 +781,10 @@ Certifications: ${formData.certifications}
         {/* 3. STEP HEADER */}
         <div className="mb-6 flex justify-between items-end">
           <div>
-            <span className="text-[10px] font-black text-primary tracking-[0.2em] uppercase">
+            <span className="text-[10px] font-black text-[#1E3B8B] tracking-[0.2em] uppercase">
               STEP {step} OF 5: {steps[step - 1].title.toUpperCase()}
             </span>
-            <h2 className="text-xl font-black text-gray-900 dark:text-white mt-1 tracking-tight">
+            <h2 className="text-xl font-black text-slate-900 mt-1 tracking-tight">
               {steps[step - 1].title}
             </h2>
           </div>
@@ -1840,7 +1841,7 @@ Certifications: ${formData.certifications}
         </div>
 
         {/* 5. NAVIGATION BUTTONS */}
-        <div style={{ display: 'flex', gap: '8px', width: '100%', maxWidth: '430px', margin: '24px auto 96px auto' }}>
+        <div className="flex gap-2 w-full max-w-[430px] lg:max-w-none mx-auto mt-6 mb-24 lg:mb-0">
           {step > 1 && (
             <button 
               type="button"
@@ -1859,6 +1860,30 @@ Certifications: ${formData.certifications}
           >
             {step === 5 ? 'Finish' : 'Next Step'} <ChevronRight size={14} />
           </button>
+        </div>
+        </div>
+
+        {/* Desktop Live Preview Column */}
+        <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-20">
+          <div className="bg-white border border-[#E2E8F0] rounded-sm p-3 shadow-sm">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+              <span className="text-xs font-black uppercase tracking-widest text-[#1E3B8B]">
+                Live CV Preview
+              </span>
+              <span className="text-[11px] font-medium text-slate-500">
+                Updates as you type
+              </span>
+            </div>
+            <DocumentPreview
+              documentData={formData}
+              documentType="cv"
+              isPaid={isPaid}
+              paymentRef={paymentRef}
+              onPayClick={handlePayment}
+              price={calculatePrice()}
+              filename={`${formData.fullName?.replace(/\s+/g, '_') || 'CV'}-cv`}
+            />
+          </div>
         </div>
       </div>
 

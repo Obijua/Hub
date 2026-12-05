@@ -117,8 +117,9 @@ export const JobCard = ({ post, showExcerpt = false, compact = false }: JobCardP
         cursor: 'pointer',
         transition: 'all 0.2s'
       }}
-      className="hover:border-[#1E3B8B]/30 hover:shadow-sm"
+      className="h-full flex flex-col justify-between hover:border-[#1E3B8B]/30 hover:shadow-sm"
     >
+      <div>
       {/* Title on its OWN full-width line */}
       <h3 style={{ fontSize: '17px', fontWeight: 'bold', color: '#0F172A', lineHeight: '1.4', marginBottom: tags.length > 0 ? '8px' : '12px' }} className="line-clamp-2">
         {post.title}
@@ -177,6 +178,8 @@ export const JobCard = ({ post, showExcerpt = false, compact = false }: JobCardP
           {excerpt}
         </p>
       )}
+
+      </div>
 
       {/* Bottom Row: Salary chip and Easy Apply button */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '12px', borderTop: '1px solid #F1F5F9' }}>

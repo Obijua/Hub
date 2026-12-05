@@ -65,7 +65,7 @@ export const Navbar = () => {
 
   return (
     <nav style={{ backgroundColor: '#1E3B8B' }} className="sticky top-0 z-50 border-b border-white/10 h-16">
-      <div className="max-w-7xl md:max-w-[1100px] mx-auto px-4 h-full">
+      <div className="w-full md:max-w-6xl lg:max-w-7xl mx-auto px-4 md:px-6 lg:px-8 h-full">
         <div className="flex items-center justify-between h-full">
           {/* Logo - Top Left */}
           <Link to="/" className="flex items-center gap-2">
